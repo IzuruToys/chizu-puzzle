@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#333">
+<script>
+// 確認用：指定した大きさのわくの中でゲームを開き、wait ミリ秒たってから読みこみ完了にする
+const q=new URLSearchParams(location.search);
+const f=document.createElement('iframe');f.style.cssText=`border:0;width:${q.get('w')}px;height:${q.get('h')}px;display:block`;
+f.src='../index.html#t='+q.get('t');document.body.appendChild(f);
+const i=new Image();i.src='/sleep?ms='+(q.get('wait')||3000);document.body.appendChild(i);
+const pre=document.createElement('pre');pre.id='res';document.body.appendChild(pre);
+setInterval(()=>{try{const d=f.contentDocument;pre.textContent=d.title+' | '+d.getElementById('t-out').textContent;}catch(e){pre.textContent='ERR '+e;}},200);
+</script>
