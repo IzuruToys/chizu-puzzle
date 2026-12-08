@@ -234,6 +234,7 @@ def main():
                 hoppoBox=[round(min(p[0] for r in hop for p in r)), round(min(p[1] for r in hop for p in r)),
                           round(max(p[0] for r in hop for p in r)), round(max(p[1] for r in hop for p in r))] if hop else None)
     data['song'] = json.loads((ROOT / 'data' / 'song.json').read_text(encoding='utf-8'))   # song/make_song.py が作る
+    data['songR'] = json.loads((ROOT / 'data' / 'song_r.json').read_text(encoding='utf-8'))  # song/make_regions.py が作る
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     tpl = (ROOT / 'src' / 'template.html').read_text(encoding='utf-8')
     assert '/*__DATA__*/' in tpl

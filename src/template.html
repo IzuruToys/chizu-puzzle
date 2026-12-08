@@ -130,7 +130,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 body[data-screen=title] #c-title,body[data-screen=result] #c-result{display:block}
 body[data-screen=title] #hud,body[data-screen=result] #hud,body:not([data-screen=play]) #tray{display:none}
 body[data-screen=song] #h-miss,body[data-screen=song] #h-time{display:none}
-#c-title[data-game=song] .nosong,#c-title:not([data-game=find]) .onlyfind{display:none}
+#c-title[data-game=song] .nosong,#c-title:not([data-game=find]) .onlyfind,#c-title:not([data-game=song]) .onlysong{display:none}
 .tabs{margin:8px 0 6px}
 .tabs button{padding:10px 4px;font-size:15px}
 #o-game button.on{background:var(--ink);color:#fff}
@@ -156,6 +156,7 @@ body[data-screen=find] #ask,body[data-screen=song] #kara{display:flex}
 #k-now{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:60px}
 #k-kana{font-size:13px;font-weight:800;color:var(--sub);letter-spacing:.22em;min-height:1.2em}
 #k-name{font-size:clamp(28px,9vw,40px);font-weight:900;letter-spacing:.04em}
+#kara.lines #k-name{font-size:clamp(18px,5.5vw,26px);letter-spacing:0}
 #k-line{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;min-height:52px}
 #k-line span{font-size:12.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef3f6;color:#9aa9b3;transition:background .2s,color .2s,transform .2s}
 #k-line span.sung{background:var(--c,var(--rc));color:#fff}
@@ -212,6 +213,7 @@ h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.02em}
   #ask,#kara{height:auto;border-top:0;border-left:1px solid rgba(31,49,64,.08)}
   #q-name{font-size:44px}
   #k-name{font-size:38px}
+  #kara.lines #k-name{font-size:19px}
   .card{left:auto;top:16px;right:16px;bottom:auto;width:372px;border-radius:22px;max-height:none;padding:22px 20px;
     box-shadow:0 10px 34px rgba(20,50,70,.22)}
   h1{font-size:30px}
@@ -250,9 +252,10 @@ h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.02em}
         <button data-v="1" class="on">あり</button><button data-v="0">なし<small>むずかしい</small></button></div></div>
       <button class="go" id="b-all"></button>
       <div class="btns onlyfind" style="margin:8px 0 0"><button class="btn2" id="b-ten">おまかせ １０問</button></div>
+      <div class="btns onlysong" style="margin:8px 0 0"><button class="btn2" id="b-num"></button></div>
       <p class="best nosong" id="t-best"></p>
-      <div class="sec nosong">１つの地方だけ練習する</div>
-      <div class="regs nosong" id="o-regs"></div>
+      <div class="sec" id="t-sec"></div>
+      <div class="regs" id="o-regs"></div>
       <p class="credit">地図データ：地球地図日本（国土地理院）をもとに作成。小さな島は省略し、沖縄県はわくの中に移動して表示しています。うた：VOICEVOX:ずんだもん</p>
     </section>
     <section class="card" id="c-result">
@@ -599,27 +602,29 @@ const tapEnd=e=>{const t=tapS;if(!t||e.pointerId!==t.id)return;tapS=null;
 stage.addEventListener('pointerup',tapEnd);stage.addEventListener('pointercancel',tapEnd);
 
 /* ── うた：歌の時刻にあわせて、歌われた県に色をつけていく ── */
-const SONG=DATA.song;let au=null,songI=-2,songReg=-2,songRaf=0,songFix=-1;
+// SONG＝番号順に全部歌う１曲。DATA.songR＝地方ごとの「場所でおぼえるうた」８曲（歌詞の行を画面に出す）
+const SONG=DATA.song;let SG=SONG,songKey='all',au=null,songI=-2,songReg=-2,songRaf=0,songFix=-1;
 const kName=$('#k-name'),kKana=$('#k-kana'),kLine=$('#k-line'),kPlay=$('#k-play');
 const ALLR=()=>new Set(R.map((_,k)=>k));
 function songState(t,jump){
-  $('#k-bar i').style.width=(100*Math.min(1,t/SONG.len))+'%';
-  let i=-1;while(i+1<SONG.ev.length&&SONG.ev[i+1].t<=t+.06)i++;
+  $('#k-bar i').style.width=(100*Math.min(1,t/SG.len))+'%';
+  let i=-1;while(i+1<SG.ev.length&&SG.ev[i+1].t<=t+.06)i++;
   if(i===songI&&!jump)return;
   const step=i===songI+1&&!jump;songI=i;
-  const placed=new Set(),done=new Set();let reg=-1,cur=null,tag=false,outro=false;
-  for(let k=0;k<=i;k++){const e=SONG.ev[k];
+  const placed=new Set(),done=new Set(),lines=songKey!=='all';let reg=-1,cur=null,tag=false,outro=false,line='';
+  for(let k=0;k<=i;k++){const e=SG.ev[k];
     if(e.k==='h'){reg=e.r;cur=null;tag=false;}
+    else if(e.k==='l'){line=e.s;cur=null;}
     else if(e.k==='p'){placed.add(e.id);cur=byId[e.id];}
     else if(e.k==='t'){done.add(e.r);tag=true;cur=null;}
     else if(e.k==='o'){outro=true;reg=-1;cur=null;tag=false;}}
   S.placed=placed;S.doneRegions=outro?ALLR():done;S.region=reg;paint();
   document.documentElement.style.setProperty('--rc',reg>=0?R[reg].col:'#f2913d');
-  $('#h-reg').textContent=reg>=0?R[reg].n:'都道府県のうた';$('#h-prog').textContent=placed.size+' / 47';
+  $('#h-reg').textContent=reg>=0?R[reg].n:'都道府県のうた';$('#h-prog').textContent=placed.size+' / '+(lines?RP[reg].length:47);
   dots.style.display='grid';dots.innerHTML=R.map((r,k)=>`<i class="${k===reg&&!tag?'now':''}" style="${S.doneRegions.has(k)?'background:'+r.col:''}"></i>`).join('');
   if(reg!==songReg){songReg=reg;setView(reg>=0?{type:'region',i:reg}:{type:'all'});jump?(camAnim++,applyCam(camForView())):animCam(camForView(),reg>=0?620:900);}
-  const big=cur?cur.n:tag?R[reg].n+'　'+R[reg].s:reg>=0?R[reg].n:outro?'４７都道府県':'都道府県のうた';
-  kKana.textContent=cur?SONG.kana[cur.id]:outro?'ぜんぶで':i<0?'はじまるよ':'';
+  const big=lines?(line||R[reg].n+'のうた'):cur?cur.n:tag?R[reg].n+'　'+R[reg].s:reg>=0?R[reg].n:outro?'４７都道府県':'都道府県のうた';
+  kKana.textContent=lines?(line?R[reg].n+'　'+R[reg].s:'はじまるよ'):cur?SONG.kana[cur.id]:outro?'ぜんぶで':i<0?'はじまるよ':'';
   if(kName.textContent!==big){kName.textContent=big;kName.classList.remove('in');void kName.offsetWidth;kName.classList.add('in');}
   kLine.innerHTML=reg>=0?RP[reg].map(p=>`<span class="${placed.has(p.id)?'sung':''}${p===cur?' now':''}">${p.n}</span>`).join('')
     :outro?R.map((r,k)=>`<span class="sung" style="--c:${r.col}">${SHORT[k]}</span>`).join(''):'';
@@ -631,11 +636,14 @@ function songPlay(from){
   if(!au)return;if(from!=null)au.currentTime=from;
   const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{}).then(songBtn);songBtn();
 }
-function startSong(){
-  camAnim++;S.game='song';
+function startSong(key){
+  camAnim++;S.game='song';songKey=key==null?'all':key;SG=songKey==='all'?SONG:DATA.songR[songKey];$('#kara').classList.toggle('lines',songKey!=='all');
   Object.assign(S,{mode:'song',queue:[],region:-1,doneRegions:new Set(),placed:new Set(),busy:true,running:false});
   setScreen('song');measureInsets();
-  if(!au){au=new Audio('song.mp3');au.preload='auto';['play','pause','ended'].forEach(n=>au.addEventListener(n,songBtn));}
+  if(!au){au=new Audio();au.preload='auto';['play','pause','ended'].forEach(n=>au.addEventListener(n,songBtn));
+    // 地方のうたは、終わったら次の地方へつづける
+    au.addEventListener('ended',()=>{const k=songKey;if(k!=='all'&&k<7)setTimeout(()=>{if(S.screen==='song'&&songKey===k&&au.ended)startSong(k+1);},900);});}
+  const src=songKey==='all'?'song.mp3':SG.file;if(au.dataset.src!==src){au.dataset.src=src;au.src=src;}
   au.muted=!S.sound;songI=-2;songReg=-2;songState(Math.max(0,songFix),true);
   if(songFix<0)songPlay(0);
   cancelAnimationFrame(songRaf);
@@ -644,7 +652,7 @@ function startSong(){
 }
 kPlay.onclick=()=>{if(!au)return;(au.paused||au.ended)?songPlay(au.ended?0:null):au.pause();};
 $('#k-again').onclick=()=>{songI=-2;songState(0,true);songPlay(0);};
-$('#k-bar').addEventListener('pointerdown',e=>{if(!au)return;const r=e.currentTarget.getBoundingClientRect(),t=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*SONG.len;
+$('#k-bar').addEventListener('pointerdown',e=>{if(!au)return;const r=e.currentTarget.getBoundingClientRect(),t=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*SG.len;
   au.currentTime=t;songState(t,true);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&au)au.pause();});
 
@@ -695,15 +703,18 @@ function syncOpts(){
   document.querySelectorAll('#o-game button').forEach(b=>b.classList.toggle('on',b.dataset.v===g));
   $('#t-lead').textContent=g==='find'?'名前を見て、地図のどこにあるかタップしよう':g==='puzzle'?'都道府県をはめて、８つの地方をそろえよう':'ずんだもんの歌にあわせて、地図が光るよ';
   $('#t-lab').textContent=g==='find'?'もんだい':'ピースの文字';
-  $('#b-all').innerHTML=g==='find'?'全国チャレンジ<small>４７都道府県、ぜんぶの場所をあてよう</small>':g==='puzzle'?'全国チャレンジ<small>北海道から九州まで、８つの地方を順番に</small>':'うたをきく<small>都道府県のうた（'+fmt(SONG.len)+'）</small>';
+  $('#b-all').innerHTML=g==='find'?'全国チャレンジ<small>４７都道府県、ぜんぶの場所をあてよう</small>':g==='puzzle'?'全国チャレンジ<small>北海道から九州まで、８つの地方を順番に</small>':'地方のうたを きく<small>北海道から九州まで、場所でおぼえる８曲</small>';
+  $('#b-num').textContent='番号順に ぜんぶ歌う（'+fmt(SONG.len)+'）';
+  $('#t-sec').textContent=g==='song'?'１つの地方のうたをきく':'１つの地方だけ練習する';
   const r=getRec(recName(g,'all'));$('#t-best').textContent=r?'じこベスト '+fmt(r.t)+'（ミス '+r.m+'）':'';
 }
 $('#o-label').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.label=b.dataset.v;saveOpt();syncOpts();});
 $('#o-lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lines=b.dataset.v==='1';saveOpt();syncOpts();});
 $('#o-game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.v;saveOpt();syncOpts();measureInsets();camAnim++;applyCam(camForView());});
-$('#b-all').onclick=()=>{S.game=S.tab;S.game==='song'?startSong():begin('all');};
+$('#b-all').onclick=()=>{S.game=S.tab;S.game==='song'?startSong(0):begin('all');};
+$('#b-num').onclick=()=>startSong();
 $('#b-ten').onclick=()=>{S.game='find';startFind('ten');};
-R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=SHORT[i];b.style.setProperty('--c',r.col);b.onclick=()=>{S.game=S.tab;begin('one',i);};$('#o-regs').appendChild(b);});
+R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=SHORT[i];b.style.setProperty('--c',r.col);b.onclick=()=>{S.game=S.tab;S.game==='song'?startSong(i):begin('one',i);};$('#o-regs').appendChild(b);});
 $('#b-home').onclick=title;
 $('#b-snd').onclick=()=>{S.sound=!S.sound;saveOpt();syncOpts();audioInit();if(au)au.muted=!S.sound;if(S.sound&&S.screen!=='song')sfx.pick();};
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -744,13 +755,21 @@ if(TEST)(async()=>{
     }
     log(`find: screen=${S.screen} asked=${F.done} total=${F.total} first=${n0} review=${F.review} miss=${S.miss} placed=${S.placed.size} ALL_OK=${ok&&S.screen==='result'&&F.done===F.total&&F.total===n0+3&&S.placed.size===n0}`);
   }
-  if(cmd==='song'){songFix=+a||0;startSong();await nap(1200);}
-  if(cmd==='songplay'){startSong();await nap(4000);
+  const skey=b==null||b==='all'?null:+b;
+  if(cmd==='song'){songFix=+a||0;startSong(skey);await nap(1200);}
+  if(cmd==='songplay'){startSong(a==null?null:+a);await nap(4000);
     log(`songplay: time=${au.currentTime.toFixed(2)} duration=${au.duration.toFixed(2)} paused=${au.paused} error=${au.error?au.error.code:'none'} lit=${S.placed.size} region=${S.region} btn=${kPlay.classList.contains('playing')}`);au.pause();}
   if(cmd==='songself'){
     songFix=0;startSong();let ok=true;const seen=[];
     for(const e of SONG.ev){songFix=e.t+.01;songState(songFix,false);if(e.k==='p'){seen.push(e.id);if(!S.placed.has(e.id)||byId[e.id].r!==S.region)ok=false;}}
     log(`song: events=${SONG.ev.length} prefs=${seen.length} inOrder=${seen.every((id,k)=>id===k+1)} placed=${S.placed.size} regions=${S.doneRegions.size} len=${SONG.len} ALL_OK=${ok&&seen.length===47&&S.placed.size===47&&S.doneRegions.size===8}`);
+    // 地方のうた：その地方の県がもれなく光り、歌詞の行が出て、終わりにその地方がそろうこと
+    let okR=true;const all=new Set();
+    for(let r=0;r<8;r++){songFix=0;startSong(r);let nl=0;
+      for(const e of SG.ev){songFix=e.t+.01;songState(songFix,false);if(e.k==='p'){all.add(e.id);if(byId[e.id].r!==r||!S.placed.has(e.id))okR=false;}if(e.k==='l'){nl++;if(kName.textContent!==e.s)okR=false;}}
+      const full=RP[r].every(p=>S.placed.has(p.id))&&S.placed.size===RP[r].length&&S.doneRegions.has(r)&&S.region===r&&nl>=3;
+      if(!full){okR=false;log(`region ${r}: placed=${S.placed.size}/${RP[r].length} lines=${nl}`);}}
+    log(`regionsongs: prefs=${all.size} ALL_OK=${okR&&all.size===47}`);
   }
   if(cmd==='play'||cmd==='drag'||cmd==='banner'||cmd==='miss'||cmd==='flow'){
     await start(b==='one'?'one':'all',ri);

@@ -159,8 +159,10 @@ def post(path, body):
         return r.read()
 
 
-def sing(notes, total_beats):
-    fr = lambda beat: int(round(beat * BEAT * FPS))
+def sing(notes, total_beats, tsec=None, name='vocal'):
+    """tsec は「拍 → 秒」。はねるリズムの曲は、ここで裏拍をおくらせる"""
+    tsec = tsec or (lambda beat: beat * BEAT)
+    fr = lambda beat: int(round(tsec(beat) * FPS))
     score, cur = [], 0.0
     for b, d, key, ly in notes:
         if b > cur + 1e-9:
@@ -192,10 +194,10 @@ def sing(notes, total_beats):
             vol[fr(b):fr(b + d)] *= med * .6 / max(m, 1e-6)
     q['volume'] = vol.tolist()
     q['outputSamplingRate'] = SR
-    (OUT / 'query.json').write_text(json.dumps(q), encoding='utf-8')
+    (OUT / (name + '.json')).write_text(json.dumps(q), encoding='utf-8')
     wav = post('/frame_synthesis?speaker=%d' % SINGER, q)
-    (OUT / 'vocal.wav').write_bytes(wav)
-    with wave.open(str(OUT / 'vocal.wav')) as w:
+    (OUT / (name + '.wav')).write_bytes(wav)
+    with wave.open(str(OUT / (name + '.wav'))) as w:
         assert w.getframerate() == SR and w.getsampwidth() == 2, (w.getframerate(), w.getsampwidth())
         x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float64) / 32768
         if w.getnchannels() == 2:
@@ -267,6 +269,16 @@ def backing(notes, chords, total_sec):
     return buf
 
 
+def to_mp3(pcm):
+    import lameenc
+    enc = lameenc.Encoder()
+    enc.set_bit_rate(96)
+    enc.set_in_sample_rate(SR)
+    enc.set_channels(1)
+    enc.set_quality(2)
+    return bytes(enc.encode(pcm.tobytes())) + bytes(enc.flush())
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     OUT.mkdir(parents=True, exist_ok=True)
@@ -293,13 +305,7 @@ def main():
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
-    import lameenc
-    enc = lameenc.Encoder()
-    enc.set_bit_rate(96)
-    enc.set_in_sample_rate(SR)
-    enc.set_channels(1)
-    enc.set_quality(2)
-    mp3 = bytes(enc.encode(pcm.tobytes())) + bytes(enc.flush())
+    mp3 = to_mp3(pcm)
     (ROOT / 'song.mp3').write_bytes(mp3)
     data = dict(len=round(total_sec, 3),
                 kana={str(i): v[0] for i, v in PREFS.items()} | {'1': 'ほっかいどう'},
