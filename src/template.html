@@ -53,6 +53,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pref.near{fill:#fff3c4}
 .pref.hint{animation:hint .5s ease-in-out 5 alternate;stroke:#e0a100!important;stroke-width:2.5}
 @keyframes hint{from{fill:var(--slot)}to{fill:#ffd95a}}
+.pref.wrong{fill:#ffc9c0!important}
+.pref.sing{fill:#ffe45c!important;stroke:#fff;stroke-width:3}
+.lab.sing{font-size:1.4em}
 .pref.cele{animation:cele .45s ease-in-out 4 alternate}
 @keyframes cele{to{filter:brightness(1.22) saturate(1.15)}}
 #hoppo{fill:var(--land);stroke:var(--land-line);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -60,7 +63,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #g-labels text,#g-rlabels text,#g-caps text{font-family:var(--font);font-weight:800;text-anchor:middle;fill:var(--ink);
   paint-order:stroke;stroke:#fff;stroke-width:.3em;stroke-linejoin:round;pointer-events:none}
 .lab{opacity:0;transition:opacity .3s}
-.lab.on{opacity:1}
+.lab.on,.lab.peek{opacity:1}
+.lab.peek{font-size:1.3em}
+.lab.peek .main{fill:#c23a2b!important}
 .lab .sub{font-size:.82em;fill:#3d5566;display:none}
 .capmode .lab .sub{display:block}
 .viewall #g-labels,.viewall #g-caps{opacity:0}
@@ -123,7 +128,51 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   touch-action:pan-y;display:none;animation:cardin .45s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes cardin{from{transform:translateY(40px);opacity:0}}
 body[data-screen=title] #c-title,body[data-screen=result] #c-result{display:block}
-body:not([data-screen=play]) #hud,body:not([data-screen=play]) #tray{display:none}
+body[data-screen=title] #hud,body[data-screen=result] #hud,body:not([data-screen=play]) #tray{display:none}
+body[data-screen=song] #h-miss,body[data-screen=song] #h-time{display:none}
+#c-title[data-game=song] .nosong,#c-title:not([data-game=find]) .onlyfind{display:none}
+.tabs{margin:8px 0 6px}
+.tabs button{padding:10px 4px;font-size:15px}
+#o-game button.on{background:var(--ink);color:#fff}
+
+/* ── 場所あて：もんだいの札 ── */
+#ask,#kara{grid-area:tray;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);border-top:1px solid rgba(31,49,64,.08);z-index:4}
+body[data-screen=find] #ask,body[data-screen=song] #kara{display:flex}
+#ask{height:calc(150px + env(safe-area-inset-bottom))}
+#q-sub{font-size:13px;font-weight:800;color:var(--sub)}
+#q-name{font-size:clamp(34px,11vw,50px);font-weight:900;line-height:1.1;letter-spacing:.04em}
+#q-name.in,#k-name.in{animation:qin .32s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes qin{from{transform:scale(.55);opacity:0}}
+#q-step{font-size:13px;font-weight:800;color:#fff;background:var(--ink);border-radius:999px;padding:4px 13px;margin-top:3px}
+#b-out{position:absolute;left:10px;top:10px;z-index:6;display:none;align-items:center;gap:5px;padding:8px 14px 8px 9px;border-radius:999px;
+  background:#fff;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(20,50,70,.24)}
+#b-out.on{display:flex}
+#b-out:active{transform:scale(.95)}
+#b-out svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── うた ── */
+#kara{height:calc(204px + env(safe-area-inset-bottom));gap:6px}
+#k-now{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:60px}
+#k-kana{font-size:13px;font-weight:800;color:var(--sub);letter-spacing:.22em;min-height:1.2em}
+#k-name{font-size:clamp(28px,9vw,40px);font-weight:900;letter-spacing:.04em}
+#k-line{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;min-height:52px}
+#k-line span{font-size:12.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef3f6;color:#9aa9b3;transition:background .2s,color .2s,transform .2s}
+#k-line span.sung{background:var(--c,var(--rc));color:#fff}
+#k-line span.now{transform:scale(1.2);margin:0 6px;background:#ffe45c;color:var(--ink)}
+#k-ctl{display:flex;align-items:center;gap:10px;width:100%;max-width:420px}
+.kbtn{width:42px;height:42px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #c96f22}
+.kbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #c96f22}
+.kbtn svg{width:20px;height:20px;fill:#fff}
+.kbtn.sub2{background:#eef3f6;box-shadow:0 3px 0 #d5dee4}
+.kbtn.sub2 svg{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#k-play .pa{display:none}
+#k-play.playing .pa{display:block}
+#k-play.playing .pl{display:none}
+#k-bar{flex:1;height:22px;display:grid;align-items:center;cursor:pointer}
+#k-bar b{display:block;height:8px;border-radius:4px;background:#e3eaee;overflow:hidden}
+#k-bar i{display:block;height:100%;width:0;background:var(--rc)}
+#k-credit{font-size:10px;color:#8a9aa5}
 h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.02em}
 .lead{margin:2px 0 12px;font-size:13px;color:var(--sub);font-weight:700}
 .opt{display:flex;align-items:center;gap:8px;margin:8px 0}
@@ -159,7 +208,10 @@ h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.02em}
   #tray{grid-template-columns:repeat(3,minmax(0,1fr));height:auto;border-top:0;border-left:1px solid rgba(31,49,64,.08);
     padding:10px;grid-auto-rows:minmax(72px,92px)}
   #tray.hide{transform:translateX(105%)}
-  body:not([data-screen=play]) #app{grid-template-columns:minmax(0,1fr)}
+  body[data-screen=title] #app,body[data-screen=result] #app{grid-template-columns:minmax(0,1fr)}
+  #ask,#kara{height:auto;border-top:0;border-left:1px solid rgba(31,49,64,.08)}
+  #q-name{font-size:44px}
+  #k-name{font-size:38px}
   .card{left:auto;top:16px;right:16px;bottom:auto;width:372px;border-radius:22px;max-height:none;padding:22px 20px;
     box-shadow:0 10px 34px rgba(20,50,70,.22)}
   h1{font-size:30px}
@@ -184,20 +236,24 @@ h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.02em}
       <path id="hoppo"/>
       <g id="g-land"></g><g id="g-fx"></g><g id="g-caps"></g><g id="g-labels"></g><g id="g-rlabels"></g>
     </svg>
+    <button id="b-out"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>全国にもどる</button>
     <div id="toast"></div>
     <div id="banner"><div class="band"><div class="big"></div><div class="sm"></div><div class="names"></div></div></div>
     <section class="card" id="c-title">
       <h1>にっぽん地図パズル</h1>
-      <p class="lead">都道府県をはめて、８つの地方をそろえよう</p>
-      <div class="opt"><span>ピースの文字</span><div class="seg" id="o-label">
+      <div class="seg tabs" id="o-game">
+        <button data-v="find" class="on">場所あて</button><button data-v="puzzle">パズル</button><button data-v="song">うた</button></div>
+      <p class="lead" id="t-lead"></p>
+      <div class="opt nosong"><span id="t-lab">もんだい</span><div class="seg" id="o-label">
         <button data-v="name" class="on">都道府県名</button><button data-v="cap">県庁所在地<small>上級編</small></button></div></div>
-      <div class="opt"><span>県のさかい線</span><div class="seg" id="o-lines">
+      <div class="opt nosong"><span>県のさかい線</span><div class="seg" id="o-lines">
         <button data-v="1" class="on">あり</button><button data-v="0">なし<small>むずかしい</small></button></div></div>
-      <button class="go" id="b-all">全国チャレンジ<small>北海道から九州まで、８つの地方を順番に</small></button>
-      <p class="best" id="t-best"></p>
-      <div class="sec">１つの地方だけ練習する</div>
-      <div class="regs" id="o-regs"></div>
-      <p class="credit">地図データ：地球地図日本（国土地理院）をもとに作成。小さな島は省略し、沖縄県はわくの中に移動して表示しています。</p>
+      <button class="go" id="b-all"></button>
+      <div class="btns onlyfind" style="margin:8px 0 0"><button class="btn2" id="b-ten">おまかせ １０問</button></div>
+      <p class="best nosong" id="t-best"></p>
+      <div class="sec nosong">１つの地方だけ練習する</div>
+      <div class="regs nosong" id="o-regs"></div>
+      <p class="credit">地図データ：地球地図日本（国土地理院）をもとに作成。小さな島は省略し、沖縄県はわくの中に移動して表示しています。うた：VOICEVOX:ずんだもん</p>
     </section>
     <section class="card" id="c-result">
       <h2 id="r-title"></h2>
@@ -208,6 +264,17 @@ h1{font-size:25px;margin:0;font-weight:900;letter-spacing:.02em}
     </section>
   </main>
   <div id="tray" class="hide"></div>
+  <div id="ask"><div id="q-sub"></div><div id="q-name"></div><div id="q-step"></div></div>
+  <div id="kara">
+    <div id="k-now"><span id="k-kana"></span><span id="k-name"></span></div>
+    <div id="k-line"></div>
+    <div id="k-ctl">
+      <button class="kbtn" id="k-play" aria-label="再生・一時停止"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div id="k-bar"><b><i></i></b></div>
+      <button class="kbtn sub2" id="k-again" aria-label="はじめから"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
+    </div>
+    <div id="k-credit">うた：VOICEVOX:ずんだもん</div>
+  </div>
 </div>
 <svg id="drag"></svg>
 <pre id="t-out"></pre>
@@ -226,22 +293,22 @@ const ubox=bs=>bs.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.ma
 const ALLBOX=ubox(P.map(p=>p.b).concat(DATA.hoppoBox?[DATA.hoppoBox]:[]));
 const RBOX=RP.map((ps,i)=>{const b=ubox(ps.map(p=>p.b));return i===0&&DATA.hoppoBox?ubox([b,DATA.hoppoBox]):b;});
 const TEST=location.hash.startsWith('#t=')?location.hash.slice(3):'';
-const FAST=TEST.startsWith('selftest');
+const FAST=TEST.startsWith('selftest')||TEST.startsWith('fself');
 const D=ms=>FAST?Math.max(1,ms*.02):ms;
 const wait=ms=>new Promise(r=>setTimeout(r,D(ms)));
 const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
-const S={screen:'title',label:'name',lines:true,sound:true,mode:'all',queue:[],region:-1,doneRegions:new Set(),placed:new Set(),
+const S={screen:'title',tab:'find',game:'find',label:'name',lines:true,sound:true,mode:'all',queue:[],region:-1,doneRegions:new Set(),placed:new Set(),
   miss:0,missBy:{},elapsed:0,last:0,running:false,busy:true,total:0};
-try{const o=JSON.parse(localStorage.getItem('chizu.opt')||'{}');if(o.label)S.label=o.label;if('lines'in o)S.lines=!!o.lines;if('sound'in o)S.sound=!!o.sound;}catch(e){}
-const saveOpt=()=>{try{localStorage.setItem('chizu.opt',JSON.stringify({label:S.label,lines:S.lines,sound:S.sound}));}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('chizu.opt')||'{}');if(o.label)S.label=o.label;if(o.tab)S.tab=o.tab;if('lines'in o)S.lines=!!o.lines;if('sound'in o)S.sound=!!o.sound;}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('chizu.opt',JSON.stringify({tab:S.tab,label:S.label,lines:S.lines,sound:S.sound}));}catch(e){}};
 
 /* ── 地図をつくる ── */
 const board=$('#board'),stage=$('#stage'),gLand=$('#g-land'),gFx=$('#g-fx'),gCaps=$('#g-caps'),gLab=$('#g-labels'),gRl=$('#g-rlabels');
 const tray=$('#tray'),dragSvg=$('#drag');
 const pathEl={},labEl={},capEl={},rlEl=[];
 P.forEach(p=>{
-  pathEl[p.id]=el('path',{d:p.d,class:'pref'},gLand);
+  pathEl[p.id]=el('path',{d:p.d,class:'pref','data-id':p.id},gLand);
   const g=el('g',{class:'lab',transform:`translate(${p.l[0]},${p.l[1]})`},gLab);
   el('text',{class:'main'},g).textContent=p.n;
   el('text',{class:'sub',y:'.98em'},g).textContent=p.c;
@@ -271,7 +338,7 @@ function applyCam(c){
   const r2=board.getBoundingClientRect(),lp=Math.max(12.5,Math.min(17,Math.min(r2.width,r2.height)/46));
   gLab.style.fontSize=(lp*u)+'px';gCaps.style.fontSize=(lp*u)+'px';gRl.style.fontSize=(lp*1.2*u)+'px';gFx.style.fontSize=(30*u)+'px';
 }
-const camForView=()=>view.type==='all'?fitCam(ALLBOX,12):fitCam(RBOX[view.i],view.i===0?18:26);
+const camForView=()=>view.type==='all'?fitCam(ALLBOX,12):view.type==='zoom'?fitCam(view.box,0):fitCam(RBOX[view.i],view.i===0?18:26);
 function animCam(to,ms){
   const id=++camAnim,from=cam,t0=performance.now();ms=D(ms);
   return new Promise(res=>{const step=now=>{
@@ -282,6 +349,7 @@ function animCam(to,ms){
 }
 function setView(v){view=v;board.classList.toggle('viewall',v.type==='all');if(hoppoLab)hoppoLab.classList.toggle('on',v.type==='region'&&v.i===0);}
 const m2s=(x,y)=>{const r=board.getBoundingClientRect();return [r.left+(x-cam.x)*scale,r.top+(y-cam.y)*scale];};
+const s2m=(x,y)=>{const r=board.getBoundingClientRect();return [cam.x+(x-r.left)/scale,cam.y+(y-r.top)/scale];};
 const wide=()=>matchMedia('(orientation:landscape) and (min-width:700px)').matches;
 function measureInsets(){
   insets={t:0,r:0,b:0,l:0};
@@ -295,7 +363,7 @@ addEventListener('resize',()=>{measureInsets();camAnim++;applyCam(camForView());
 function paint(){
   board.classList.toggle('capmode',S.label==='cap');board.classList.toggle('nolines',!S.lines);
   P.forEach(p=>{
-    const e=pathEl[p.id],placed=S.placed.has(p.id)||S.screen==='title',act=S.screen==='play'&&p.r===S.region;
+    const e=pathEl[p.id],placed=S.placed.has(p.id)||S.screen==='title',act=S.screen==='find'||(S.screen==='play'||S.screen==='song')&&p.r===S.region;
     e.classList.toggle('done',placed);e.classList.toggle('slot',act&&!placed);e.style.fill=placed?R[p.r].col:'';
     const lab=S.placed.has(p.id)&&S.screen!=='title';
     labEl[p.id].classList.toggle('on',lab);capEl[p.id].classList.toggle('on',lab);
@@ -321,7 +389,7 @@ const sfx={
 };
 
 /* ── 時間 ── */
-setInterval(()=>{const now=performance.now();if(S.running)S.elapsed+=(now-S.last)/1000;S.last=now;if(S.screen==='play')$('#h-time').textContent=fmt(S.elapsed);},200);
+setInterval(()=>{const now=performance.now();if(S.running)S.elapsed+=(now-S.last)/1000;S.last=now;if(S.screen==='play'||S.screen==='find')$('#h-time').textContent=fmt(S.elapsed);},200);
 const run=on=>{S.last=performance.now();S.running=on;};
 
 /* ── 上のバー ── */
@@ -440,22 +508,165 @@ async function startRegion(i){
   tray.classList.remove('hide');S.busy=false;if(S.elapsed>0)run(true);
 }
 
+/* ── 場所あて：名前を見て、全国の地図から場所をタップする ── */
+// １回目のタップは「だいたいの場所」で、そこを大きくするだけ。２回目のタップで答える。
+const F={q:null,queue:[],done:0,total:0,missQ:0,review:false,again:new Set()};
+const bOut=$('#b-out'),peekT={};
+const prefAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.classList&&e.classList.contains('pref')?byId[e.dataset.id]:null;};
+function nearPref(x,y,max,ok){let best=null,bd=max;P.forEach(q=>{if(!ok(q))return;const [lx,ly]=m2s(q.l[0],q.l[1]),d=Math.hypot(x-lx,y-ly);if(d<bd){bd=d;best=q;}});return best;}
+function zoomBoxAt(mx,my,p){
+  const r=board.getBoundingClientRect(),s0=r.width/fitCam(ALLBOX,12).w;let w=r.width/(s0*3.6),h=r.height/(s0*3.6);
+  if(p){const k=Math.max((p.b[2]-p.b[0])*1.25/w,(p.b[3]-p.b[1])*1.25/h);if(k>1){w*=k;h*=k;mx=(p.b[0]+p.b[2])/2;my=(p.b[1]+p.b[3])/2;}}
+  return [mx-w/2,my-h/2,mx+w/2,my+h/2];
+}
+function findStep(){$('#q-step').textContent=view.type==='zoom'?'ここだ！と思うところをタップ':'まず、だいたいの場所をタップ';}
+async function zoomTo(box){
+  S.busy=true;setView(box?{type:'zoom',box}:{type:'all'});bOut.classList.toggle('on',!!box);findStep();
+  await animCam(camForView(),540);S.busy=false;
+}
+function hudFind(){
+  const one=S.mode==='one';
+  $('#h-reg').textContent=F.review?'おさらい':one?R[S.total].n:'場所あて';
+  document.documentElement.style.setProperty('--rc',one?R[S.total].col:'#f2913d');
+  $('#h-prog').textContent=F.done+' / '+F.total;$('#h-miss').textContent='ミス '+S.miss;dots.style.display='none';
+}
+function nextQ(){
+  F.q=F.queue.shift();F.missQ=0;
+  $('#q-sub').textContent=S.label==='cap'?'この県庁所在地がある都道府県は どこ？':'どこにある？';
+  const n=$('#q-name');n.textContent=S.label==='cap'?F.q.c:F.q.n;n.classList.remove('in');void n.offsetWidth;n.classList.add('in');
+  findStep();hudFind();S.busy=false;
+}
+async function startFind(mode,region){
+  audioInit();camAnim++;S.game='find';
+  Object.assign(S,{mode,queue:[],region:-1,doneRegions:new Set(),placed:new Set(),miss:0,missBy:{},elapsed:0,running:false,busy:true,total:mode==='one'?region:-1});
+  let ps=shuffle(mode==='one'?RP[region]:P);if(mode==='ten')ps=ps.slice(0,10);
+  Object.assign(F,{q:null,queue:ps,done:0,total:ps.length,missQ:0,review:false,again:new Set()});
+  setScreen('find');measureInsets();setView({type:'all'});bOut.classList.remove('on');paint();applyCam(camForView());$('#h-time').textContent='0:00';
+  nextQ();
+}
+function peek(q){   // まちがえて押した県の名前を、その場所に赤く出す
+  const e=pathEl[q.id],l=labEl[q.id];if(S.lines)e.classList.add('wrong');l.classList.add('peek');
+  clearTimeout(peekT[q.id]);peekT[q.id]=setTimeout(()=>{e.classList.remove('wrong');l.classList.remove('peek');},TEST.startsWith('fmiss')?1e7:D(1700));
+}
+async function findTap(x,y){
+  if(S.busy||!F.q||S.screen!=='find')return;
+  audioInit();if(!S.running)run(true);
+  const free=q=>!S.placed.has(q.id);
+  if(view.type!=='zoom'){const [mx,my]=s2m(x,y);sfx.pick();return zoomTo(zoomBoxAt(mx,my,prefAt(x,y)||nearPref(x,y,36,()=>true)));}
+  let p=prefAt(x,y);if(!p||!free(p))p=nearPref(x,y,24,free);
+  if(!p)return;
+  const [lx,ly]=m2s(F.q.l[0],F.q.l[1]);
+  if(p===F.q||(!S.lines&&Math.hypot(x-lx,y-ly)<=28))return findOk();
+  S.miss++;F.missQ++;hudFind();sfx.ng();peek(p);
+  const hm=$('#h-miss');hm.classList.remove('bump');void hm.offsetWidth;hm.classList.add('bump');
+  if(F.missQ>=2){
+    const t=F.q,e=pathEl[t.id];await wait(500);if(F.q!==t)return;
+    await zoomTo(zoomBoxAt(t.l[0],t.l[1],t));
+    e.classList.remove('hint');void e.getBoundingClientRect();e.classList.add('hint');
+    toast('ヒント：ひかっているところだよ');setTimeout(()=>e.classList.remove('hint'),2700);
+  }
+}
+async function findOk(){
+  const p=F.q;S.busy=true;F.q=null;S.placed.add(p.id);F.done++;if(F.missQ&&!F.review)F.again.add(p.id);
+  pathEl[p.id].classList.remove('hint');paint();hudFind();sfx.ok();try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
+  const c=el('circle',{class:'pop',cx:p.l[0],cy:p.l[1],r:'1em'},gFx);setTimeout(()=>c.remove(),700);
+  await wait(800);if(S.screen!=='find')return;
+  if(!F.queue.length&&F.again.size&&!F.review){   // まちがえた県は、最後にもういちど白にもどして出す
+    F.review=true;const ids=[...F.again];ids.forEach(id=>S.placed.delete(id));F.queue=shuffle(ids.map(id=>byId[id]));F.total+=ids.length;
+    paint();toast('おさらい：まちがえた '+ids.length+' こを もういちど');
+  }
+  if(!F.queue.length)return finish();
+  await zoomTo(null);if(S.screen!=='find')return;nextQ();
+}
+bOut.onclick=()=>{if(!S.busy&&S.screen==='find')zoomTo(null);};
+let tapS=null;
+stage.addEventListener('pointerdown',e=>{
+  if(S.screen!=='find'||S.busy||tapS||e.target.closest('button'))return;
+  tapS={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,pan:false};try{stage.setPointerCapture(e.pointerId);}catch(_){}
+});
+stage.addEventListener('pointermove',e=>{
+  const t=tapS;if(!t||e.pointerId!==t.id)return;
+  if(!t.pan&&view.type==='zoom'&&!S.busy&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>10){t.pan=true;camAnim++;}
+  if(t.pan&&view.type==='zoom'){   // 大きくしたあとは、指でずらせる
+    const b=view.box,w=b[2]-b[0],h=b[3]-b[1];
+    const cx=Math.max(ALLBOX[0],Math.min(ALLBOX[2],(b[0]+b[2])/2-(e.clientX-t.px)/scale)),cy=Math.max(ALLBOX[1],Math.min(ALLBOX[3],(b[1]+b[3])/2-(e.clientY-t.py)/scale));
+    view.box=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];applyCam(camForView());
+  }
+  t.px=e.clientX;t.py=e.clientY;
+});
+const tapEnd=e=>{const t=tapS;if(!t||e.pointerId!==t.id)return;tapS=null;
+  if(e.type==='pointerup'&&!t.pan&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<=10)findTap(e.clientX,e.clientY);};
+stage.addEventListener('pointerup',tapEnd);stage.addEventListener('pointercancel',tapEnd);
+
+/* ── うた：歌の時刻にあわせて、歌われた県に色をつけていく ── */
+const SONG=DATA.song;let au=null,songI=-2,songReg=-2,songRaf=0,songFix=-1;
+const kName=$('#k-name'),kKana=$('#k-kana'),kLine=$('#k-line'),kPlay=$('#k-play');
+const ALLR=()=>new Set(R.map((_,k)=>k));
+function songState(t,jump){
+  $('#k-bar i').style.width=(100*Math.min(1,t/SONG.len))+'%';
+  let i=-1;while(i+1<SONG.ev.length&&SONG.ev[i+1].t<=t+.06)i++;
+  if(i===songI&&!jump)return;
+  const step=i===songI+1&&!jump;songI=i;
+  const placed=new Set(),done=new Set();let reg=-1,cur=null,tag=false,outro=false;
+  for(let k=0;k<=i;k++){const e=SONG.ev[k];
+    if(e.k==='h'){reg=e.r;cur=null;tag=false;}
+    else if(e.k==='p'){placed.add(e.id);cur=byId[e.id];}
+    else if(e.k==='t'){done.add(e.r);tag=true;cur=null;}
+    else if(e.k==='o'){outro=true;reg=-1;cur=null;tag=false;}}
+  S.placed=placed;S.doneRegions=outro?ALLR():done;S.region=reg;paint();
+  document.documentElement.style.setProperty('--rc',reg>=0?R[reg].col:'#f2913d');
+  $('#h-reg').textContent=reg>=0?R[reg].n:'都道府県のうた';$('#h-prog').textContent=placed.size+' / 47';
+  dots.style.display='grid';dots.innerHTML=R.map((r,k)=>`<i class="${k===reg&&!tag?'now':''}" style="${S.doneRegions.has(k)?'background:'+r.col:''}"></i>`).join('');
+  if(reg!==songReg){songReg=reg;setView(reg>=0?{type:'region',i:reg}:{type:'all'});jump?(camAnim++,applyCam(camForView())):animCam(camForView(),reg>=0?620:900);}
+  const big=cur?cur.n:tag?R[reg].n+'　'+R[reg].s:reg>=0?R[reg].n:outro?'４７都道府県':'都道府県のうた';
+  kKana.textContent=cur?SONG.kana[cur.id]:outro?'ぜんぶで':i<0?'はじまるよ':'';
+  if(kName.textContent!==big){kName.textContent=big;kName.classList.remove('in');void kName.offsetWidth;kName.classList.add('in');}
+  kLine.innerHTML=reg>=0?RP[reg].map(p=>`<span class="${placed.has(p.id)?'sung':''}${p===cur?' now':''}">${p.n}</span>`).join('')
+    :outro?R.map((r,k)=>`<span class="sung" style="--c:${r.col}">${SHORT[k]}</span>`).join(''):'';
+  if(step&&cur){const c=el('circle',{class:'pop',cx:cur.l[0],cy:cur.l[1],r:'1em'},gFx);setTimeout(()=>c.remove(),700);}
+  P.forEach(p=>{pathEl[p.id].classList.toggle('cele',tag&&p.r===reg);pathEl[p.id].classList.toggle('sing',p===cur);labEl[p.id].classList.toggle('sing',p===cur);});
+}
+const songBtn=()=>kPlay.classList.toggle('playing',!!au&&!au.paused&&!au.ended);
+function songPlay(from){
+  if(!au)return;if(from!=null)au.currentTime=from;
+  const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{}).then(songBtn);songBtn();
+}
+function startSong(){
+  camAnim++;S.game='song';
+  Object.assign(S,{mode:'song',queue:[],region:-1,doneRegions:new Set(),placed:new Set(),busy:true,running:false});
+  setScreen('song');measureInsets();
+  if(!au){au=new Audio('song.mp3');au.preload='auto';['play','pause','ended'].forEach(n=>au.addEventListener(n,songBtn));}
+  au.muted=!S.sound;songI=-2;songReg=-2;songState(Math.max(0,songFix),true);
+  if(songFix<0)songPlay(0);
+  cancelAnimationFrame(songRaf);
+  const loop=()=>{if(S.screen!=='song')return;songState(songFix>=0?songFix:au.currentTime,false);songRaf=requestAnimationFrame(loop);};
+  songRaf=requestAnimationFrame(loop);
+}
+kPlay.onclick=()=>{if(!au)return;(au.paused||au.ended)?songPlay(au.ended?0:null):au.pause();};
+$('#k-again').onclick=()=>{songI=-2;songState(0,true);songPlay(0);};
+$('#k-bar').addEventListener('pointerdown',e=>{if(!au)return;const r=e.currentTarget.getBoundingClientRect(),t=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*SONG.len;
+  au.currentTime=t;songState(t,true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&au)au.pause();});
+
 /* ── はじまりと終わり ── */
-const recKey=()=>`chizu.best.${S.mode==='all'?'all':'r'+S.total}.${S.label}.${S.lines?1:0}`;
+const recName=(game,mode,total)=>`chizu.best.${game==='find'?'f.':''}${mode==='all'?'all':mode==='ten'?'ten':'r'+total}.${S.label}.${S.lines?1:0}`;
+const recKey=()=>recName(S.game,S.mode,S.total);
+const begin=(mode,region)=>S.game==='find'?startFind(mode,region):start(mode,region);
 const getRec=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
 function setScreen(s){S.screen=s;document.body.dataset.screen=s;}
 async function start(mode,region){
-  audioInit();camAnim++;
+  audioInit();camAnim++;S.game='puzzle';
   Object.assign(S,{mode,queue:mode==='all'?[0,1,2,3,4,5,6,7]:[region],region:-1,doneRegions:new Set(),placed:new Set(),miss:0,missBy:{},elapsed:0,running:false,busy:true,total:mode==='all'?-1:region});
   setScreen('play');measureInsets();setView({type:'all'});paint();tray.classList.add('hide');
   applyCam(camForView());$('#h-time').textContent='0:00';
   await startRegion(S.queue.shift());
 }
 async function finish(){
-  run(false);S.region=-1;const all=S.mode==='all';
+  run(false);S.region=-1;const all=S.mode==='all',find=S.game==='find';
+  F.q=null;bOut.classList.remove('on');if(find&&all)R.forEach((_,k)=>S.doneRegions.add(k));
   setScreen('result');
   const stars=all?(S.miss<=2?3:S.miss<=10?2:1):(S.miss===0?3:S.miss<=2?2:1);
-  $('#r-title').textContent=all?'日本地図 かんせい！':R[S.total].n+' クリア！';
+  $('#r-title').textContent=find?(all?'４７都道府県 ぜんぶ見つけた！':S.mode==='ten'?'１０問 クリア！':R[S.total].n+' クリア！'):(all?'日本地図 かんせい！':R[S.total].n+' クリア！');
   $('#r-stars').innerHTML=[0,1,2].map(k=>k<stars?`<b style="animation-delay:${.5+k*.18}s">★</b>`:'★').join('');
   $('#r-time').textContent=fmt(S.elapsed);$('#r-miss').textContent=S.miss;
   const k=recKey(),old=getRec(k),t=Math.round(S.elapsed);let msg='';
@@ -463,29 +674,38 @@ async function finish(){
   else msg='じこベスト '+fmt(old.t);
   $('#r-best').textContent=msg;
   const bs=[];
-  if(all&&S.label==='name')bs.push(['上級編にちょうせん（県庁所在地）','go',()=>{S.label='cap';saveOpt();syncOpts();start('all');}]);
-  if(!all&&S.total<7)bs.push(['つぎは '+R[S.total+1].n,'go',()=>start('one',S.total+1)]);
-  bs.push(['もういちど','btn2',()=>start(S.mode,S.total)]);bs.push(['タイトルへ','btn2',title]);
+  if(all&&S.label==='name')bs.push(['上級編にちょうせん（県庁所在地）','go',()=>{S.label='cap';saveOpt();syncOpts();begin('all');}]);
+  if(S.mode==='one'&&S.total<7)bs.push(['つぎは '+R[S.total+1].n,'go',()=>begin('one',S.total+1)]);
+  bs.push(['もういちど','btn2',()=>begin(S.mode,S.total)]);bs.push(['タイトルへ','btn2',title]);
   const box=$('#r-btns');box.innerHTML='';bs.forEach(([t2,c,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t2;b.onclick=f;box.appendChild(b);});
   measureInsets();setView({type:'all'});paint();(all?sfx.final:()=>{})();
   await animCam(camForView(),900);
 }
 function title(){
   camAnim++;run(false);S.busy=true;S.region=-1;$('#banner').classList.remove('on');tray.classList.add('hide');
+  F.q=null;bOut.classList.remove('on');if(au)au.pause();
+  P.forEach(p=>{pathEl[p.id].classList.remove('cele','sing','hint','wrong');labEl[p.id].classList.remove('sing','peek');});
   setScreen('title');syncOpts();measureInsets();setView({type:'all'});paint();applyCam(camForView());
 }
 function syncOpts(){
   document.querySelectorAll('#o-label button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.label));
   document.querySelectorAll('#o-lines button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===S.lines));
   $('#b-snd').classList.toggle('off',!S.sound);
-  const r=getRec(`chizu.best.all.${S.label}.${S.lines?1:0}`);$('#t-best').textContent=r?'じこベスト '+fmt(r.t)+'（ミス '+r.m+'）':'';
+  const g=S.tab;$('#c-title').dataset.game=g;
+  document.querySelectorAll('#o-game button').forEach(b=>b.classList.toggle('on',b.dataset.v===g));
+  $('#t-lead').textContent=g==='find'?'名前を見て、地図のどこにあるかタップしよう':g==='puzzle'?'都道府県をはめて、８つの地方をそろえよう':'ずんだもんの歌にあわせて、地図が光るよ';
+  $('#t-lab').textContent=g==='find'?'もんだい':'ピースの文字';
+  $('#b-all').innerHTML=g==='find'?'全国チャレンジ<small>４７都道府県、ぜんぶの場所をあてよう</small>':g==='puzzle'?'全国チャレンジ<small>北海道から九州まで、８つの地方を順番に</small>':'うたをきく<small>都道府県のうた（'+fmt(SONG.len)+'）</small>';
+  const r=getRec(recName(g,'all'));$('#t-best').textContent=r?'じこベスト '+fmt(r.t)+'（ミス '+r.m+'）':'';
 }
 $('#o-label').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.label=b.dataset.v;saveOpt();syncOpts();});
 $('#o-lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lines=b.dataset.v==='1';saveOpt();syncOpts();});
-$('#b-all').onclick=()=>start('all');
-R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=SHORT[i];b.style.setProperty('--c',r.col);b.onclick=()=>start('one',i);$('#o-regs').appendChild(b);});
+$('#o-game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.v;saveOpt();syncOpts();measureInsets();camAnim++;applyCam(camForView());});
+$('#b-all').onclick=()=>{S.game=S.tab;S.game==='song'?startSong():begin('all');};
+$('#b-ten').onclick=()=>{S.game='find';startFind('ten');};
+R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=SHORT[i];b.style.setProperty('--c',r.col);b.onclick=()=>{S.game=S.tab;begin('one',i);};$('#o-regs').appendChild(b);});
 $('#b-home').onclick=title;
-$('#b-snd').onclick=()=>{S.sound=!S.sound;saveOpt();syncOpts();audioInit();if(S.sound)sfx.pick();};
+$('#b-snd').onclick=()=>{S.sound=!S.sound;saveOpt();syncOpts();audioInit();if(au)au.muted=!S.sound;if(S.sound&&S.screen!=='song')sfx.pick();};
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 title();
@@ -503,7 +723,35 @@ if(TEST)(async()=>{
     await wait(200);const lift=drag?drag.liftTo:0;ev('pointermove',bt,x,y-lift);if(hold)return;await wait(60);ev('pointerup',bt,x,y-lift);await wait(700);
     while(bt.classList.contains('lifted'))await nap(10);};
   if(TEST.includes('cap'))S.label='cap';if(TEST.includes('nol'))S.lines=false;
+  if(cmd==='tab'){S.tab=a;syncOpts();measureInsets();applyCam(camForView());}
   await new Promise(r=>setTimeout(r,300));
+  const lp=q=>m2s(q.l[0],q.l[1]);
+  const settle=async()=>{await nap(30);while(S.busy&&S.screen==='find')await nap(10);};
+  const tapQ=async q=>{const [x,y]=lp(q);await findTap(x,y);await settle();};
+  const answer=async()=>{const q=F.q;await tapQ(q);await tapQ(q);await wait(900);await settle();};
+  if(cmd==='find'){await startFind(a||'all',+b||0);}
+  if(cmd==='fzoom'||cmd==='fmiss'){await startFind('all');const q=F.q;await tapQ(q);
+    if(cmd==='fmiss'){const o=nearPref(...lp(q),9999,z=>z!==q);await tapQ(o);}}
+  if(cmd==='fplay'){await startFind('all');for(let k=0;k<(+a||12);k++)await answer();if(b==='z')await tapQ(F.q);}
+  if(cmd==='fself'){
+    let ok=true;await startFind(a||'all',+b||0);const n0=F.total;
+    for(let k=0;S.screen==='find'&&k<200;k++){
+      const q=F.q,m0=S.miss;await tapQ(q);const zoomed=view.type==='zoom'&&!S.placed.has(q.id)&&S.miss===m0;
+      let missOk=true;
+      if(k<3){const o=nearPref(...lp(q),9999,z=>z!==q&&!S.placed.has(z.id));if(o){await tapQ(o);missOk=S.miss===m0+1&&!S.placed.has(q.id)&&!S.placed.has(o.id);}}
+      await tapQ(q);const placed=S.placed.has(q.id);await wait(900);await settle();
+      if(!(zoomed&&missOk&&placed)){ok=false;log(`${q.n}: zoomed=${zoomed} miss=${missOk} placed=${placed}`);}
+    }
+    log(`find: screen=${S.screen} asked=${F.done} total=${F.total} first=${n0} review=${F.review} miss=${S.miss} placed=${S.placed.size} ALL_OK=${ok&&S.screen==='result'&&F.done===F.total&&F.total===n0+3&&S.placed.size===n0}`);
+  }
+  if(cmd==='song'){songFix=+a||0;startSong();await nap(1200);}
+  if(cmd==='songplay'){startSong();await nap(4000);
+    log(`songplay: time=${au.currentTime.toFixed(2)} duration=${au.duration.toFixed(2)} paused=${au.paused} error=${au.error?au.error.code:'none'} lit=${S.placed.size} region=${S.region} btn=${kPlay.classList.contains('playing')}`);au.pause();}
+  if(cmd==='songself'){
+    songFix=0;startSong();let ok=true;const seen=[];
+    for(const e of SONG.ev){songFix=e.t+.01;songState(songFix,false);if(e.k==='p'){seen.push(e.id);if(!S.placed.has(e.id)||byId[e.id].r!==S.region)ok=false;}}
+    log(`song: events=${SONG.ev.length} prefs=${seen.length} inOrder=${seen.every((id,k)=>id===k+1)} placed=${S.placed.size} regions=${S.doneRegions.size} len=${SONG.len} ALL_OK=${ok&&seen.length===47&&S.placed.size===47&&S.doneRegions.size===8}`);
+  }
   if(cmd==='play'||cmd==='drag'||cmd==='banner'||cmd==='miss'||cmd==='flow'){
     await start(b==='one'?'one':'all',ri);
     if(S.mode==='all'&&ri>0){for(let k=0;k<ri;k++){RP[k].forEach(p=>S.placed.add(p.id));S.doneRegions.add(k);}S.queue=S.queue.filter(k=>k>ri);await startRegion(ri);}
