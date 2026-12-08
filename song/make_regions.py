@@ -11,6 +11,7 @@
   mel   … 同じ 16 個ぶんの音の高さ（ハ長調／イ短調で書き、key で移調する）。'.' は使わない場所
   ch    … 和音。２つなら小節ごと、４つなら２拍ごと
   lit   … 何番目の unit で どの県を光らせるか
+units は聞こえるとおりに書く（助詞の「は」は 'わ'、「むこうに」は 'む こ お に'）。画面に出す歌詞は text。
 """
 import json
 import math
@@ -32,7 +33,7 @@ SONGS = [
     dict(r=0, bpm=126, key=0, style='fanfare', lines=[
         dict(text='いちばん 北の 大きな島', units=['い ち ば ん', 'き た の ~', 'お お き な', 'し ~ ま ~'],
              mel='c4 e4 g4 g4 c5 c5 g4 ~ a4 a4 c5 c5 d5 ~ b4 ~', ch=['C', 'C', 'F', 'G'], lit={2: 1}),
-        dict(text='北海道は でっかいどう', units=['ほ - か い', 'ど ~ ~ は', 'で - か い', 'ど ~ ~ ~'],
+        dict(text='北海道は でっかいどう', units=['ほ - か い', 'ど ~ ~ わ', 'で - か い', 'ど ~ ~ ~'],
              mel='e4 . g4 g4 c5 ~ ~ c5 d5 . d5 b4 g4 ~ ~ ~', ch=['C', 'G']),
         dict(text='県庁所在地 札幌市', units=['け ん ちょ ~', 'しょ ざ い ち', 'さ - ぽ ろ', 'し ~ - -'],
              mel='a4 a4 a4 ~ c5 c5 a4 a4 g4 . b4 d5 c5 ~ . .', ch=['F', 'F', 'G', 'C'], tag=True),
@@ -40,11 +41,11 @@ SONGS = [
     dict(r=1, bpm=132, key=-2, style='march', lines=[
         dict(text='てっぺん 青森 りんごの国', units=['て - ぺ ん', 'あ お も り', 'り ん ご の', 'く ~ に ~'],
              mel='g4 . g4 g4 c5 c5 b4 a4 g4 g4 a4 b4 d5 ~ b4 ~', ch=['C', 'G'], lit={1: 2}),
-        dict(text='左に 秋田　右は 岩手', units=['ひ だ り に', 'あ き た ~', 'み ぎ は ~', 'い わ て ~'],
+        dict(text='左に 秋田　右は 岩手', units=['ひ だ り に', 'あ き た ~', 'み ぎ わ ~', 'い わ て ~'],
              mel='a4 a4 c5 c5 b4 a4 e4 ~ f4 f4 a4 ~ g4 a4 b4 ~', ch=['Am', 'Am', 'F', 'G'], lit={1: 5, 3: 3}),
-        dict(text='その下 山形　右は 宮城', units=['そ の し た', 'や ま が た', 'み ぎ は ~', 'み や ぎ ~'],
+        dict(text='その下 山形　右は 宮城', units=['そ の し た', 'や ま が た', 'み ぎ わ ~', 'み や ぎ ~'],
              mel='a4 a4 c5 c5 b4 a4 e4 e4 f4 f4 a4 ~ g4 a4 b4 ~', ch=['Am', 'Am', 'F', 'G'], lit={1: 6, 3: 4}),
-        dict(text='いちばん 下は 福島だ', units=['い ち ば ん', 'し た は ~', 'ふ く し ま', 'だ ~ ~ ~'],
+        dict(text='いちばん 下は 福島だ', units=['い ち ば ん', 'し た わ ~', 'ふ く し ま', 'だ ~ ~ ~'],
              mel='e5 e5 d5 c5 a4 a4 c5 ~ b4 b4 d5 d5 c5 ~ ~ ~', ch=['C', 'F', 'G', 'C'], lit={2: 7}),
         dict(text='東北 ６県 おぼえたよ', units=['と ~ ほ く', 'ろ - け ん', 'お ぼ え た', 'よ ~ - -'],
              mel='g4 ~ e4 g4 c5 . c5 c5 ' + TAG, ch=['C', 'C', 'G', 'C'], tag=True),
@@ -56,7 +57,7 @@ SONGS = [
              mel='f4 f4 a4 a4 a4 g4 f4 a4 g4 g4 b4 b4 d5 ~ b4 ~', ch=['F', 'G'], lit={1: 11, 3: 13}),
         dict(text='右に つきでた 千葉の半島', units=['み ぎ に ~', 'つ き で た', 'ち ば の ~', 'は ん と ~'],
              mel='e4 e4 g4 ~ g4 a4 g4 e4 a4 a4 c5 ~ c5 b4 a4 ~', ch=['C', 'Am'], lit={2: 12}),
-        dict(text='東京の 下は 神奈川だ', units=['と ~ きょ の', 'し た は ~', 'か な が わ', 'だ ~ - -'],
+        dict(text='東京の 下は 神奈川だ', units=['と ~ きょ の', 'し た わ ~', 'か な が わ', 'だ ~ - -'],
              mel='f4 ~ a4 a4 g4 g4 b4 ~ c5 c5 d5 e5 c5 ~ . .', ch=['F', 'G', 'C', 'C'], lit={2: 14}),
         dict(text='関東　１都 ６県', units=['か ん と ~', 'い - と ~', 'ろ - け ん', '- - - -'],
              mel='a4 a4 c5 ~ b4 . d5 ~ e5 . d5 c5 . . . .', ch=['F', 'G', 'C', 'C'], tag=True),
@@ -76,7 +77,7 @@ SONGS = [
              mel='f4 ~ a4 ~ g4 ~ b4 b4 c5 . c5 e5 d5 c5 ~ c5', ch=['Dm', 'G', 'C', 'C'], tag=True),
     ]),
     dict(r=4, bpm=126, key=-2, style='sneaky', lines=[
-        dict(text='びわ湖の 滋賀は 海がない', units=['び わ こ の', 'し が は ~', 'う み が ~', 'な い ~ ~'],
+        dict(text='びわ湖の 滋賀は 海がない', units=['び わ こ の', 'し が わ ~', 'う み が ~', 'な い ~ ~'],
              mel='a4 b4 c5 a4 e4 e4 a4 ~ g#4 g#4 b4 ~ e4 e4 ~ ~', ch=['Am', 'E'], lit={1: 25}),
         dict(text='となりの 京都　都のまち', units=['と な り の', 'きょ ~ と ~', 'み や こ の', 'ま ち ~ ~'],
              mel='a4 b4 c5 a4 c5 ~ a4 ~ b4 b4 g#4 e4 a4 a4 ~ ~', ch=['Am', 'Am', 'E', 'Am'], lit={1: 26}),
@@ -86,7 +87,7 @@ SONGS = [
              mel='a4 a4 c5 c5 c5 c5 a4 f4 e4 ~ g#4 b4 g#4 ~ . .', ch=['F', 'E'], lit={2: 27}),
         dict(text='海なし 奈良　東の 三重', units=['う み な し', 'な ~ ら ~', 'ひ が し の', 'み ~ え ~'],
              mel='a4 b4 c5 a4 e4 ~ a4 ~ g#4 g#4 b4 b4 e4 ~ e4 ~', ch=['Am', 'E'], lit={1: 29, 3: 24}),
-        dict(text='南の はしは 和歌山だ', units=['み な み の', 'は し は ~', 'わ か や ま', 'だ ~ - -'],
+        dict(text='南の はしは 和歌山だ', units=['み な み の', 'は し わ ~', 'わ か や ま', 'だ ~ - -'],
              mel='a4 b4 c5 a4 c5 c5 a4 ~ b4 b4 g#4 e4 a4 ~ . .', ch=['Am', 'Am', 'E', 'Am'], lit={2: 30}),
         dict(text='近畿　２府 ５県', units=['き ん き ~', 'に ~ ふ ~', 'ご け ん ~', '- - - -'],
              mel='f4 a4 c5 ~ g4 ~ b4 ~ c5 b4 a4 ~ . . . .', ch=['F', 'G', 'Am', 'Am'], tag=True),
@@ -96,11 +97,11 @@ SONGS = [
              mel='e4 e4 g4 g4 a4 g4 e4 ~ d4 d4 g4 g4 b4 ~ . .', ch=['C', 'G']),
         dict(text='右が 鳥取　左が 島根', units=['み ぎ が ~', 'と - と り', 'ひ だ り が', 'し ま ね ~'],
              mel='a4 a4 c5 ~ c5 . a4 f4 g4 g4 e4 e4 g4 e4 c4 ~', ch=['F', 'C'], lit={1: 31, 3: 32}),
-        dict(text='瀬戸内がわは　山陽だ', units=['せ と う ち', 'が わ は ~', 'さ ん よ ~', 'だ ~ - -'],
+        dict(text='瀬戸内がわは　山陽だ', units=['せ と う ち', 'が わ わ ~', 'さ ん よ ~', 'だ ~ - -'],
              mel='e4 e4 g4 g4 a4 g4 e4 ~ d4 d4 g4 ~ b4 ~ . .', ch=['C', 'G']),
         dict(text='右が 岡山　左が 広島', units=['み ぎ が ~', 'お か や ま', 'ひ だ り が', 'ひ ろ し ま'],
              mel='a4 a4 c5 ~ c5 c5 a4 f4 g4 g4 e4 e4 g4 g4 e4 c4', ch=['F', 'C'], lit={1: 33, 3: 34}),
-        dict(text='いちばん 西は 山口だ', units=['い ち ば ん', 'に し は ~', 'や ま ぐ ち', 'だ ~ - -'],
+        dict(text='いちばん 西は 山口だ', units=['い ち ば ん', 'に し わ ~', 'や ま ぐ ち', 'だ ~ - -'],
              mel='a4 a4 c5 c5 b4 b4 d5 ~ d5 d5 b4 g4 c5 ~ . .', ch=['F', 'G', 'G', 'C'], lit={2: 35}),
         dict(text='中国 ５県 おぼえたよ', units=['ちゅ ~ ご く', 'ご け ん ~', 'お ぼ え た', 'よ ~ - -'],
              mel='a4 ~ c5 c5 b4 b4 d5 ~ ' + TAG, ch=['F', 'G', 'G', 'C'], tag=True),
@@ -108,9 +109,9 @@ SONGS = [
     dict(r=6, bpm=120, key=-3, style='latin', lines=[
         dict(text='上の 小さな 香川県', units=['う え の ~', 'ち い さ な', 'か が わ ~', 'け ん ~ ~'],
              mel='c5 c5 g4 ~ e4 e4 g4 g4 g4 g4 b4 ~ d5 b4 ~ ~', ch=['C', 'G'], lit={2: 37}),
-        dict(text='左の 愛媛は みかんの国', units=['ひ だ り の', 'え ひ め は', 'み か ん の', 'く に ~ ~'],
+        dict(text='左の 愛媛は みかんの国', units=['ひ だ り の', 'え ひ め わ', 'み か ん の', 'く に ~ ~'],
              mel='a4 a4 c5 c5 c5 b4 a4 a4 f4 f4 a4 a4 c5 a4 ~ ~', ch=['Am', 'F'], lit={1: 38}),
-        dict(text='右は 徳島　阿波おどり', units=['み ぎ は ~', 'と く し ま', 'あ わ お ど', 'り ~ - -'],
+        dict(text='右は 徳島　阿波おどり', units=['み ぎ わ ~', 'と く し ま', 'あ わ お ど', 'り ~ - -'],
              mel='c5 c5 g4 ~ e4 e4 g4 g4 g4 g4 b4 b4 d5 ~ . .', ch=['C', 'G'], lit={1: 36}),
         dict(text='下に ひろがる 高知県', units=['し た に ~', 'ひ ろ が る', 'こ ~ ち ~', 'け ん ~ ~'],
              mel='a4 a4 c5 ~ c5 b4 a4 a4 f4 ~ a4 ~ b4 g4 ~ ~', ch=['Am', 'Am', 'F', 'G'], lit={2: 39}),
@@ -118,15 +119,15 @@ SONGS = [
              mel='a4 a4 c5 ~ b4 b4 d5 d5 ' + TAG, ch=['F', 'G', 'G', 'C'], tag=True),
     ]),
     dict(r=7, bpm=144, key=0, style='rock', lines=[
-        dict(text='いちばん 上は 福岡だ', units=['い ち ば ん', 'う え は ~', 'ふ く お か', 'だ ~ - -'],
+        dict(text='いちばん 上は 福岡だ', units=['い ち ば ん', 'う え わ ~', 'ふ く お か', 'だ ~ - -'],
              mel='a4 a4 c5 c5 d5 d5 c5 ~ b4 b4 d5 d5 b4 ~ . .', ch=['Am', 'G'], lit={2: 40}),
         dict(text='左に 佐賀　その先 長崎', units=['ひ だ り に', 'さ ~ が ~', 'そ の さ き', 'な が さ き'],
              mel='a4 a4 c5 c5 a4 ~ f4 ~ g#4 g#4 b4 b4 b4 b4 g#4 e4', ch=['F', 'E'], lit={1: 41, 3: 42}),
-        dict(text='まんなか 熊本　右は 大分', units=['ま ん な か', 'く ま も と', 'み ぎ は ~', 'お ~ い た'],
+        dict(text='まんなか 熊本　右は 大分', units=['ま ん な か', 'く ま も と', 'み ぎ わ ~', 'お ~ い た'],
              mel='a4 a4 c5 c5 d5 d5 c5 a4 b4 b4 d5 ~ d5 ~ b4 g4', ch=['Am', 'G'], lit={1: 43, 3: 44}),
-        dict(text='右下 宮崎　下は 鹿児島', units=['み ぎ し た', 'み や ざ き', 'し た は ~', 'か ご し ま'],
+        dict(text='右下 宮崎　下は 鹿児島', units=['み ぎ し た', 'み や ざ き', 'し た わ ~', 'か ご し ま'],
              mel='a4 a4 c5 c5 a4 a4 f4 f4 g#4 g#4 b4 ~ b4 b4 g#4 e4', ch=['F', 'E'], lit={1: 45, 3: 46}),
-        dict(text='海の むこうに 沖縄だ', units=['う み の ~', 'む こ う に', 'お き な わ', 'だ ~ - -'],
+        dict(text='海の むこうに 沖縄だ', units=['う み の ~', 'む こ お に', 'お き な わ', 'だ ~ - -'],
              mel='f4 f4 a4 ~ g4 g4 b4 b4 c5 b4 a4 c5 a4 ~ . .', ch=['F', 'G', 'Am', 'Am'], lit={2: 47}),
         dict(text='九州 ８県 おぼえたよ', units=['きゅ ~ しゅ ~', 'は - け ん', 'お ぼ え た', 'よ ~ - -'],
              mel='c5 ~ c5 ~ b4 . d5 d5 ' + TAG, ch=['F', 'G', 'G', 'C'], tag=True),
